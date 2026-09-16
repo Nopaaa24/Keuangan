@@ -665,10 +665,44 @@
   .event-icon{
     width:38px; height:38px; border-radius:11px; flex-shrink:0;
     display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
   }
   .event-icon svg{width:17px; height:17px;}
+  .event-icon img{width:100%; height:100%; object-fit:cover;}
+
+  .icon-picker-preview{
+    width:56px; height:56px; border-radius:14px;
+    background:var(--surface); border:1px dashed var(--border);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; overflow:hidden; margin-bottom:4px;
+  }
+  .icon-picker-preview img{width:100%; height:100%; object-fit:cover;}
+  .icon-picker-hint{font-size:10.5px; color:var(--text-faint); margin-bottom:4px;}
+
+  .image-gallery-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:4px;}
+  .gallery-thumb{
+    position:relative; aspect-ratio:1; border-radius:12px; overflow:hidden;
+    border:2px solid transparent; cursor:pointer; background:var(--surface);
+  }
+  .gallery-thumb img{width:100%; height:100%; object-fit:cover;}
+  .gallery-thumb.selected{border-color:var(--text);}
+  .gallery-del{
+    position:absolute; top:3px; right:3px; width:18px; height:18px;
+    background:rgba(0,0,0,0.6); border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:10px; cursor:pointer;
+  }
 
   .hist-icon.convert{background:var(--surface-2); color:var(--text-muted);}
+
+  .hist-edit, .event-edit-btn, .todo-edit{
+    width:26px; height:26px; flex-shrink:0; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--text-faint); cursor:pointer;
+  }
+  .hist-edit:active, .event-edit-btn:active, .todo-edit:active{background:var(--surface-2);}
+  .hist-edit svg, .event-edit-btn svg, .todo-edit svg{width:14px; height:14px;}
+  .todo-dot{width:8px; height:8px; border-radius:50%; flex-shrink:0;}
 
   .report-section{margin-bottom:18px;}
   .report-section .r-title{
@@ -792,7 +826,6 @@
     <div class="tabs">
       <div class="tab active" data-tab="ringkasan">Ringkasan</div>
       <div class="tab" data-tab="riwayat">Riwayat</div>
-      <div class="tab" data-tab="todo">To Do</div>
     </div>
 
     <div class="panel active" id="panelRingkasan">
@@ -867,7 +900,21 @@
         <input type="text" class="text-input" id="todoInput" placeholder="Tambah tugas baru...">
         <button class="todo-add-btn" id="addTodoBtn">+</button>
       </div>
+      <div class="color-swatch-grid" id="todoAddColorGrid" style="margin-bottom:16px;"></div>
       <div id="todoList"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="todoEditOverlay">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <h2>Edit Tugas</h2>
+      <div class="field-label" style="margin-top:0;">Tugas</div>
+      <input type="text" class="text-input" id="todoEditInput" placeholder="Nama tugas">
+      <div class="field-label">Warna</div>
+      <div class="color-swatch-grid" id="todoEditColorGrid"></div>
+      <button class="save-btn" id="saveTodoEditBtn" style="margin-top:16px;">Simpan Perubahan</button>
+      <button class="save-btn secondary" id="closeTodoEditBtn" style="margin-top:10px;">Batal</button>
     </div>
   </div>
 
@@ -876,7 +923,7 @@
   <div class="overlay" id="overlay">
     <div class="sheet">
       <div class="sheet-handle"></div>
-      <h2>Catat transaksi</h2>
+      <h2 id="txModalTitle">Catat transaksi</h2>
 
       <div class="seg">
         <div class="seg-btn active in" data-type="in">Input (Masuk)</div>
@@ -945,7 +992,7 @@
   <div class="overlay" id="eventOverlay">
     <div class="sheet">
       <div class="sheet-handle"></div>
-      <h2>Tambah Janji</h2>
+      <h2 id="eventModalTitle">Tambah Janji</h2>
       <div class="field-label" style="margin-top:0;">Judul</div>
       <input type="text" class="text-input" id="eventTitleInput" placeholder="Misal: Bimbingan skripsi">
       <div class="field-label">Tanggal</div>
@@ -959,6 +1006,9 @@
       <input type="text" class="text-input" id="eventNoteInput" placeholder="Lokasi, detail, dll.">
       <div class="field-label">Warna</div>
       <div class="color-swatch-grid" id="eventColorGrid"></div>
+      <div class="field-label">Ikon</div>
+      <div class="icon-picker-hint">Ketuk untuk pakai ikon bawaan atau pilih/upload gambar</div>
+      <div class="icon-picker-preview" id="eventIconPreview"></div>
       <div class="err-msg" id="eventErrMsg">Isi judul dan tanggal terlebih dahulu.</div>
       <button class="save-btn" id="saveEventBtn">Simpan Janji</button>
       <button class="save-btn secondary" id="closeEventBtn" style="margin-top:10px;">Batal</button>
@@ -987,16 +1037,32 @@
       <input type="text" class="text-input" id="recNoteInput" placeholder="Ruang kelas, dosen, dll.">
       <div class="field-label">Warna</div>
       <div class="color-swatch-grid" id="recColorGrid"></div>
+      <div class="field-label">Ikon</div>
+      <div class="icon-picker-hint">Ketuk untuk pakai ikon bawaan atau pilih/upload gambar</div>
+      <div class="icon-picker-preview" id="recIconPreview"></div>
       <div class="err-msg" id="recErrMsg">Lengkapi judul, hari, jam, dan rentang tanggal.</div>
       <button class="save-btn" id="saveRecurringBtn">Buat Jadwal</button>
       <button class="save-btn secondary" id="closeRecurringBtn" style="margin-top:10px;">Batal</button>
     </div>
   </div>
 
+  <div class="overlay" id="imagePickerOverlay">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <h2>Pilih Gambar Ikon</h2>
+      <div class="field-label" style="margin-top:0;">Gambar Tersimpan</div>
+      <div class="image-gallery-grid" id="imageGalleryGrid"></div>
+      <input type="file" id="imageUploadInput" accept="image/*" class="file-hidden">
+      <button class="save-btn secondary" id="uploadImageBtn" style="margin-top:16px;">+ Upload Gambar Baru</button>
+      <button class="save-btn secondary" id="useDefaultIconBtn" style="margin-top:10px;">Gunakan Ikon Bawaan</button>
+      <button class="save-btn secondary" id="closeImagePickerBtn" style="margin-top:10px;">Tutup</button>
+    </div>
+  </div>
+
   <div class="overlay" id="convertOverlay">
     <div class="sheet">
       <div class="sheet-handle"></div>
-      <h2>Konversi Saldo</h2>
+      <h2 id="convertModalTitle">Konversi Saldo</h2>
       <div class="seg" style="margin-top:0;">
         <div class="seg-btn active in" data-dir="d2f">Digital → Fisik</div>
         <div class="seg-btn out" data-dir="f2d">Fisik → Digital</div>
@@ -1030,7 +1096,8 @@ const ICONS = {
   eventSingle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>',
   eventRepeat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
   convert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h12l-3.5-3.5"/><path d="M17 17H5l3.5 3.5"/></svg>',
-  wallet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="2.5"/><path d="M16 13h.01"/><path d="M2 10h20"/></svg>'
+  wallet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="2.5"/><path d="M16 13h.01"/><path d="M2 10h20"/></svg>',
+  pencil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>'
 };
 const CHART_COLORS = ['#4fba8f','#e0a458','#8b93a3','#d97a86','#7fa8d9','#c9a8e0','#e0c458','#7fbfd9'];
 const STORAGE_KEY = 'catatan_kas_fin_data';
@@ -1068,6 +1135,10 @@ let selEventColor = '';
 let selRecColor = '';
 let convertDirection = 'd2f';
 const EVENT_COLORS = ['#4fba8f','#e0a458','#d97a86','#7fa8d9','#c9a8e0','#e0c458','#7fbfd9','#8b93a3'];
+let eventImages = [];
+let selEventImageId = '';
+let selRecImageId = '';
+let imagePickerTarget = null;
 let currentTab = 'ringkasan';
 let selType = 'in';
 let selMethodIn = null;
@@ -1138,12 +1209,14 @@ function loadData(){
       saveDataList = parsed.saveDataList || [];
       calendarEvents = parsed.calendarEvents || [];
       todos = parsed.todos || [];
+      eventImages = parsed.eventImages || [];
     }
   }catch(e){
     transactions = [];
     saveDataList = [];
     calendarEvents = [];
     todos = [];
+    eventImages = [];
   }
 
   // migrasi: kalau ada transaksi lama tanpa saveId, atau belum ada save data sama sekali
@@ -1161,15 +1234,24 @@ function loadData(){
   calYear = now.getFullYear();
   calMonthIdx = now.getMonth();
 
+  cleanupPastEvents();
+
   document.getElementById('loadingScreen').style.display = 'none';
   document.getElementById('mainContent').style.display = 'block';
   saveData();
   renderAll();
 }
 
+function cleanupPastEvents(){
+  const todayStr = todayDateStr();
+  const before = calendarEvents.length;
+  calendarEvents = calendarEvents.filter(ev => ev.date >= todayStr);
+  return calendarEvents.length !== before;
+}
+
 function saveData(){
   try{
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({transactions, categories, saveDataList, calendarEvents, todos}));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({transactions, categories, saveDataList, calendarEvents, todos, eventImages}));
   }catch(e){
     showToast('Gagal menyimpan data di browser ini');
   }
@@ -1221,9 +1303,12 @@ async function pullFromDrive(silent){
   if(Array.isArray(parsed.saveDataList) && parsed.saveDataList.length) saveDataList = parsed.saveDataList;
   if(Array.isArray(parsed.calendarEvents)) calendarEvents = parsed.calendarEvents;
   if(Array.isArray(parsed.todos)) todos = parsed.todos;
+  if(Array.isArray(parsed.eventImages)) eventImages = parsed.eventImages;
   if(!saveDataList.find(s=>s.id===currentSaveId)) currentSaveId = saveDataList[0].id;
-  localStorage.setItem(STORAGE_KEY, JSON.stringify({transactions, categories, saveDataList, calendarEvents, todos}));
+  const changed = cleanupPastEvents();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({transactions, categories, saveDataList, calendarEvents, todos, eventImages}));
   renderAll();
+  if(changed) pushToDrive();
   if(!silent) showToast('Data terbaru dari Drive dimuat');
 }
 
@@ -1234,7 +1319,7 @@ async function pushToDrive(){
     const res = await fetch(url, {
       method: 'POST',
       headers: {'Content-Type': 'text/plain'},
-      body: JSON.stringify({transactions, categories, saveDataList, calendarEvents, todos})
+      body: JSON.stringify({transactions, categories, saveDataList, calendarEvents, todos, eventImages})
     });
     if(!res.ok) throw new Error('Gagal menyimpan ke Drive');
     driveConnected = true;
@@ -1414,9 +1499,16 @@ function showCategoryDetail(catKey){
             <div class="hist-sub">${sub}</div>
           </div>
           <div class="hist-amt out">- ${fmtRp(t.amount)}</div>
+          <div class="hist-edit" data-id="${t.id}">${ICONS.pencil}</div>
         </div>
       `;
     }).join('');
+    listEl.querySelectorAll('.hist-edit').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const t = transactions.find(x=>x.id === btn.getAttribute('data-id'));
+        if(t) openModal(t);
+      });
+    });
   }
   wrap.style.display = 'block';
 }
@@ -1473,6 +1565,7 @@ function renderRiwayat(){
           <div class="hist-sub">${sub}</div>
         </div>
         ${amtHtml}
+        <div class="hist-edit" data-id="${t.id}">${ICONS.pencil}</div>
         <div class="hist-del" data-id="${t.id}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></div>
       `;
       group.appendChild(item);
@@ -1480,6 +1573,14 @@ function renderRiwayat(){
     container.appendChild(group);
   });
 
+  container.querySelectorAll('.hist-edit').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const t = transactions.find(x=>x.id === btn.getAttribute('data-id'));
+      if(!t) return;
+      if(t.type === 'convert') openConvertModal(t);
+      else openModal(t);
+    });
+  });
   container.querySelectorAll('.hist-del').forEach(btn=>{
     btn.addEventListener('click', ()=>{
       const id = btn.getAttribute('data-id');
@@ -1557,12 +1658,12 @@ document.querySelectorAll('.tab').forEach(tab=>{
 });
 
 // ===== Add transaction modal =====
-function buildMethodRow(containerId, forOutput){
+function buildMethodRow(containerId, forOutput, preselect){
   const row = document.getElementById(containerId);
   row.innerHTML = '';
   ['digital','fisik'].forEach(m=>{
     const opt = document.createElement('div');
-    opt.className = 'method-opt' + (m==='fisik' ? ' fisik' : '');
+    opt.className = 'method-opt' + (m==='fisik' ? ' fisik' : '') + (m===preselect ? ' selected' : '');
     opt.dataset.method = m;
     opt.innerHTML = `<span class="m-icon">${ICONS[m]}</span><span>${m==='digital'?'Digital':'Fisik'}</span>`;
     opt.addEventListener('click', ()=>{
@@ -1574,12 +1675,12 @@ function buildMethodRow(containerId, forOutput){
     row.appendChild(opt);
   });
 }
-function buildCatGrid(){
+function buildCatGrid(preselect){
   const grid = document.getElementById('catGrid');
   grid.innerHTML = '';
   categories.forEach(c=>{
     const opt = document.createElement('div');
-    opt.className = 'cat-opt';
+    opt.className = 'cat-opt' + (c.key===preselect ? ' selected' : '');
     opt.dataset.key = c.key;
     opt.innerHTML = `${catIcon(c.key)}<span>${c.label}</span>`;
     opt.addEventListener('click', ()=>{
@@ -1619,18 +1720,27 @@ function showErr(msg){
   e.textContent = msg;
   e.style.display = 'block';
 }
-function openModal(){
-  selType = 'in'; selMethodIn = null; selMethodOut = null; selCategory = null;
+let editingTxId = null;
+function openModal(editTx){
+  editingTxId = editTx ? editTx.id : null;
+  selType = editTx ? editTx.type : 'in';
+  selMethodIn = (editTx && editTx.type === 'in') ? editTx.method : null;
+  selMethodOut = (editTx && editTx.type === 'out') ? editTx.method : null;
+  selCategory = (editTx && editTx.type === 'out') ? editTx.category : null;
+
+  document.getElementById('txModalTitle').textContent = editTx ? 'Edit Transaksi' : 'Catat transaksi';
+  document.getElementById('saveTxBtn').textContent = editTx ? 'Simpan Perubahan' : 'Simpan catatan';
+
   document.querySelectorAll('.seg-btn').forEach(b=>b.classList.remove('active'));
-  document.querySelector('.seg-btn[data-type="in"]').classList.add('active');
-  document.getElementById('inputFields').style.display = 'block';
-  document.getElementById('outputFields').style.display = 'none';
-  document.getElementById('amountInput').value = '';
-  document.getElementById('noteInput').value = '';
-  document.getElementById('dateInput').value = todayDateStr();
-  buildMethodRow('methodRowIn', false);
-  buildMethodRow('methodRowOut', true);
-  buildCatGrid();
+  document.querySelector('.seg-btn[data-type="' + selType + '"]').classList.add('active');
+  document.getElementById('inputFields').style.display = selType === 'in' ? 'block' : 'none';
+  document.getElementById('outputFields').style.display = selType === 'out' ? 'block' : 'none';
+  document.getElementById('amountInput').value = editTx ? editTx.amount : '';
+  document.getElementById('noteInput').value = editTx ? editTx.note : '';
+  document.getElementById('dateInput').value = editTx ? editTx.date : todayDateStr();
+  buildMethodRow('methodRowIn', false, selMethodIn);
+  buildMethodRow('methodRowOut', true, selMethodOut);
+  buildCatGrid(selCategory);
   clearErr();
   document.getElementById('overlay').classList.add('open');
 }
@@ -1662,22 +1772,35 @@ document.getElementById('saveTxBtn').addEventListener('click', ()=>{
   if(selType === 'out' && !selCategory){ showErr('Pilih kategori pengeluaran.'); return; }
   if(selType === 'out' && !selMethodOut){ showErr('Pilih sumber dana (Digital atau Fisik).'); return; }
 
-  const tx = {
-    id: uid('tx'),
-    saveId: currentSaveId,
-    type: selType,
-    method: selType === 'in' ? selMethodIn : selMethodOut,
-    category: selType === 'out' ? selCategory : null,
-    amount: amountVal,
-    note: noteVal,
-    date: dateVal,
-    createdAt: Date.now()
-  };
-  transactions.push(tx);
+  if(editingTxId){
+    const t = transactions.find(x=>x.id === editingTxId);
+    if(t){
+      t.type = selType;
+      t.method = selType === 'in' ? selMethodIn : selMethodOut;
+      t.category = selType === 'out' ? selCategory : null;
+      t.amount = amountVal;
+      t.note = noteVal;
+      t.date = dateVal;
+    }
+    editingTxId = null;
+    showToast('Perubahan disimpan');
+  } else {
+    transactions.push({
+      id: uid('tx'),
+      saveId: currentSaveId,
+      type: selType,
+      method: selType === 'in' ? selMethodIn : selMethodOut,
+      category: selType === 'out' ? selCategory : null,
+      amount: amountVal,
+      note: noteVal,
+      date: dateVal,
+      createdAt: Date.now()
+    });
+    showToast('Catatan tersimpan');
+  }
   saveData();
   renderAll();
   document.getElementById('overlay').classList.remove('open');
-  showToast('Catatan tersimpan');
 });
 
 // ===== Export & analisis =====
@@ -1988,10 +2111,12 @@ function renderEventList(){
     const timeText = ev.startTime ? (ev.startTime + (ev.endTime ? ' - ' + ev.endTime : '')) : '';
     const batchLink = ev.batchId ? `<div class="event-batch-link" data-batch="${ev.batchId}">Hapus semua kejadian jadwal ini</div>` : '';
     const color = ev.color || EVENT_COLORS[0];
+    const customImg = ev.imageId ? eventImages.find(im=>im.id === ev.imageId) : null;
     const typeIcon = ev.batchId ? ICONS.eventRepeat : ICONS.eventSingle;
+    const iconHtml = customImg ? `<img src="${customImg.dataUrl}">` : typeIcon;
     return `
       <div class="event-item">
-        <div class="event-icon" style="background:${color}26; color:${color};">${typeIcon}</div>
+        <div class="event-icon" style="background:${color}26; color:${color};">${iconHtml}</div>
         <div class="event-date-badge" style="background:${color}26;">
           <div class="dd" style="color:${color};">${d.getDate()}</div>
           <div class="mm">${MONTH_SHORT_ID[d.getMonth()]}</div>
@@ -2002,11 +2127,18 @@ function renderEventList(){
           ${ev.note ? `<div class="event-note">${ev.note}</div>` : ''}
           ${batchLink}
         </div>
+        <div class="event-edit-btn" data-id="${ev.id}">${ICONS.pencil}</div>
         <div class="event-del" data-id="${ev.id}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></div>
       </div>
     `;
   }).join('');
 
+  listEl.querySelectorAll('.event-edit-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const ev = calendarEvents.find(x=>x.id === btn.getAttribute('data-id'));
+      if(ev) openEventModal(ev);
+    });
+  });
   listEl.querySelectorAll('.event-del').forEach(btn=>{
     btn.addEventListener('click', ()=>{
       calendarEvents = calendarEvents.filter(ev=>ev.id !== btn.getAttribute('data-id'));
@@ -2054,18 +2186,127 @@ function buildColorSwatchGrid(containerId, currentColor, onSelect){
   });
 }
 
-function openEventModal(){
-  document.getElementById('eventTitleInput').value = '';
-  document.getElementById('eventDateInput').value = calSelectedDate || todayDateStr();
-  document.getElementById('eventStartInput').value = '';
-  document.getElementById('eventEndInput').value = '';
-  document.getElementById('eventNoteInput').value = '';
+// ===== Galeri ikon gambar untuk jadwal =====
+function updateIconPreview(target){
+  const previewEl = document.getElementById(target === 'event' ? 'eventIconPreview' : 'recIconPreview');
+  const imgId = target === 'event' ? selEventImageId : selRecImageId;
+  const img = eventImages.find(im=>im.id===imgId);
+  if(img){
+    previewEl.innerHTML = `<img src="${img.dataUrl}">`;
+  } else {
+    const color = target === 'event' ? selEventColor : selRecColor;
+    previewEl.innerHTML = `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:${color}26;color:${color};">${ICONS.eventSingle}</div>`;
+  }
+}
+
+function renderImageGallery(){
+  const grid = document.getElementById('imageGalleryGrid');
+  if(eventImages.length === 0){
+    grid.innerHTML = '<div style="grid-column:1/-1; font-size:12px; color:var(--text-faint); padding:10px 0;">Belum ada gambar diupload.</div>';
+    return;
+  }
+  const currentSel = imagePickerTarget === 'event' ? selEventImageId : selRecImageId;
+  grid.innerHTML = eventImages.map(img=>`
+    <div class="gallery-thumb${img.id===currentSel ? ' selected' : ''}" data-id="${img.id}">
+      <img src="${img.dataUrl}">
+      <div class="gallery-del" data-id="${img.id}">✕</div>
+    </div>
+  `).join('');
+  grid.querySelectorAll('.gallery-thumb').forEach(th=>{
+    th.addEventListener('click', (e)=>{
+      if(e.target.classList.contains('gallery-del')) return;
+      selectGalleryImage(th.getAttribute('data-id'));
+    });
+  });
+  grid.querySelectorAll('.gallery-del').forEach(delBtn=>{
+    delBtn.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const id = delBtn.getAttribute('data-id');
+      const ok = confirm('Hapus gambar ini dari galeri? Jadwal yang memakainya akan kembali ke ikon bawaan.');
+      if(!ok) return;
+      eventImages = eventImages.filter(im=>im.id !== id);
+      calendarEvents.forEach(ev=>{ if(ev.imageId === id) ev.imageId = ''; });
+      if(selEventImageId === id) selEventImageId = '';
+      if(selRecImageId === id) selRecImageId = '';
+      saveData();
+      renderImageGallery();
+      updateIconPreview('event');
+      updateIconPreview('recurring');
+      renderEventList();
+      renderCalendar();
+    });
+  });
+}
+
+function openImagePicker(target){
+  imagePickerTarget = target;
+  renderImageGallery();
+  document.getElementById('imagePickerOverlay').classList.add('open');
+}
+function closeImagePicker(){
+  document.getElementById('imagePickerOverlay').classList.remove('open');
+}
+function selectGalleryImage(id){
+  if(imagePickerTarget === 'event') selEventImageId = id;
+  else selRecImageId = id;
+  updateIconPreview(imagePickerTarget);
+  closeImagePicker();
+}
+document.getElementById('eventIconPreview').addEventListener('click', ()=> openImagePicker('event'));
+document.getElementById('recIconPreview').addEventListener('click', ()=> openImagePicker('recurring'));
+document.getElementById('closeImagePickerBtn').addEventListener('click', closeImagePicker);
+document.getElementById('imagePickerOverlay').addEventListener('click', (e)=>{ if(e.target.id === 'imagePickerOverlay') closeImagePicker(); });
+document.getElementById('useDefaultIconBtn').addEventListener('click', ()=>{
+  if(imagePickerTarget === 'event') selEventImageId = '';
+  else selRecImageId = '';
+  updateIconPreview(imagePickerTarget);
+  closeImagePicker();
+});
+document.getElementById('uploadImageBtn').addEventListener('click', ()=>{
+  document.getElementById('imageUploadInput').click();
+});
+document.getElementById('imageUploadInput').addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  if(file.size > 2 * 1024 * 1024){
+    showToast('Ukuran gambar terlalu besar (maks 2MB)');
+    e.target.value = '';
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = (ev)=>{
+    const newImg = {id: uid('img'), dataUrl: ev.target.result};
+    eventImages.push(newImg);
+    saveData();
+    if(imagePickerTarget === 'event') selEventImageId = newImg.id;
+    else selRecImageId = newImg.id;
+    updateIconPreview(imagePickerTarget);
+    renderImageGallery();
+    closeImagePicker();
+    showToast('Gambar diupload');
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+});
+
+let editingEventId = null;
+function openEventModal(editEv){
+  editingEventId = editEv ? editEv.id : null;
+  document.getElementById('eventModalTitle').textContent = editEv ? 'Edit Janji' : 'Tambah Janji';
+  document.getElementById('saveEventBtn').textContent = editEv ? 'Simpan Perubahan' : 'Simpan Janji';
+  document.getElementById('eventTitleInput').value = editEv ? editEv.title : '';
+  document.getElementById('eventDateInput').value = editEv ? editEv.date : (calSelectedDate || todayDateStr());
+  document.getElementById('eventStartInput').value = editEv ? (editEv.startTime || '') : '';
+  document.getElementById('eventEndInput').value = editEv ? (editEv.endTime || '') : '';
+  document.getElementById('eventNoteInput').value = editEv ? (editEv.note || '') : '';
   document.getElementById('eventErrMsg').style.display = 'none';
-  selEventColor = EVENT_COLORS[0];
-  buildColorSwatchGrid('eventColorGrid', selEventColor, (c)=>{ selEventColor = c; });
+  selEventColor = editEv ? (editEv.color || EVENT_COLORS[0]) : EVENT_COLORS[0];
+  buildColorSwatchGrid('eventColorGrid', selEventColor, (c)=>{ selEventColor = c; updateIconPreview('event'); });
+  selEventImageId = editEv ? (editEv.imageId || '') : '';
+  updateIconPreview('event');
   document.getElementById('eventOverlay').classList.add('open');
 }
-document.getElementById('addEventBtn').addEventListener('click', openEventModal);
+document.getElementById('addEventBtn').addEventListener('click', ()=> openEventModal());
 document.getElementById('closeEventBtn').addEventListener('click', ()=>{
   document.getElementById('eventOverlay').classList.remove('open');
 });
@@ -2084,12 +2325,25 @@ document.getElementById('saveEventBtn').addEventListener('click', ()=>{
     errEl.style.display = 'block';
     return;
   }
-  calendarEvents.push({
-    id: uid('ev'),
-    title, date, startTime: startTime || '', endTime: endTime || '', note,
-    color: selEventColor,
-    createdAt: Date.now()
-  });
+
+  if(editingEventId){
+    const ev = calendarEvents.find(x=>x.id === editingEventId);
+    if(ev){
+      ev.title = title; ev.date = date; ev.startTime = startTime || ''; ev.endTime = endTime || '';
+      ev.note = note; ev.color = selEventColor; ev.imageId = selEventImageId;
+    }
+    editingEventId = null;
+    showToast('Perubahan disimpan');
+  } else {
+    calendarEvents.push({
+      id: uid('ev'),
+      title, date, startTime: startTime || '', endTime: endTime || '', note,
+      color: selEventColor,
+      imageId: selEventImageId,
+      createdAt: Date.now()
+    });
+    showToast('Janji tersimpan');
+  }
   saveData();
   calYear = parseInt(date.slice(0,4),10);
   calMonthIdx = parseInt(date.slice(5,7),10) - 1;
@@ -2097,7 +2351,6 @@ document.getElementById('saveEventBtn').addEventListener('click', ()=>{
   renderCalendar();
   renderEventList();
   document.getElementById('eventOverlay').classList.remove('open');
-  showToast('Janji tersimpan');
 });
 
 // ---- Jadwal berulang (multi tanggal) ----
@@ -2132,7 +2385,9 @@ function openRecurringModal(){
   document.getElementById('recNoteInput').value = '';
   document.getElementById('recErrMsg').style.display = 'none';
   selRecColor = EVENT_COLORS[1];
-  buildColorSwatchGrid('recColorGrid', selRecColor, (c)=>{ selRecColor = c; });
+  buildColorSwatchGrid('recColorGrid', selRecColor, (c)=>{ selRecColor = c; updateIconPreview('recurring'); });
+  selRecImageId = '';
+  updateIconPreview('recurring');
   document.getElementById('recurringOverlay').classList.add('open');
 }
 document.getElementById('addRecurringBtn').addEventListener('click', openRecurringModal);
@@ -2171,6 +2426,7 @@ document.getElementById('saveRecurringBtn').addEventListener('click', ()=>{
         id: uid('ev'),
         title, date: ymd(d), startTime, endTime, note,
         color: selRecColor,
+        imageId: selRecImageId,
         batchId, createdAt: Date.now()
       });
       created++;
@@ -2219,7 +2475,9 @@ function renderTodos(){
       <div class="todo-check${td.done ? ' done' : ''}" data-id="${td.id}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
       </div>
+      <span class="todo-dot" style="background:${td.color || EVENT_COLORS[0]};"></span>
       <div class="todo-text${td.done ? ' done' : ''}">${td.text}</div>
+      <div class="todo-edit" data-id="${td.id}">${ICONS.pencil}</div>
       <div class="todo-del" data-id="${td.id}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></div>
     </div>
   `).join('');
@@ -2228,6 +2486,12 @@ function renderTodos(){
     chk.addEventListener('click', ()=>{
       const td = todos.find(t=>t.id === chk.getAttribute('data-id'));
       if(td){ td.done = !td.done; saveData(); renderTodos(); }
+    });
+  });
+  listEl.querySelectorAll('.todo-edit').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const td = todos.find(t=>t.id === btn.getAttribute('data-id'));
+      if(td) openTodoEditModal(td);
     });
   });
   listEl.querySelectorAll('.todo-del').forEach(btn=>{
@@ -2240,11 +2504,14 @@ function renderTodos(){
   });
 }
 
+let selTodoAddColor = EVENT_COLORS[0];
+buildColorSwatchGrid('todoAddColorGrid', selTodoAddColor, (c)=>{ selTodoAddColor = c; });
+
 function addTodo(){
   const input = document.getElementById('todoInput');
   const text = input.value.trim();
   if(!text) return;
-  todos.push({id: uid('td'), text, done: false, createdAt: Date.now()});
+  todos.push({id: uid('td'), text, done: false, color: selTodoAddColor, createdAt: Date.now()});
   input.value = '';
   saveData();
   renderTodos();
@@ -2254,16 +2521,50 @@ document.getElementById('todoInput').addEventListener('keydown', (e)=>{
   if(e.key === 'Enter') addTodo();
 });
 
+let editingTodoId = null;
+function openTodoEditModal(td){
+  editingTodoId = td.id;
+  document.getElementById('todoEditInput').value = td.text;
+  const color = td.color || EVENT_COLORS[0];
+  buildColorSwatchGrid('todoEditColorGrid', color, (c)=>{ td._pendingColor = c; });
+  td._pendingColor = color;
+  document.getElementById('todoEditOverlay').classList.add('open');
+}
+document.getElementById('closeTodoEditBtn').addEventListener('click', ()=>{
+  document.getElementById('todoEditOverlay').classList.remove('open');
+});
+document.getElementById('todoEditOverlay').addEventListener('click', (e)=>{ if(e.target.id === 'todoEditOverlay') document.getElementById('todoEditOverlay').classList.remove('open'); });
+document.getElementById('saveTodoEditBtn').addEventListener('click', ()=>{
+  const text = document.getElementById('todoEditInput').value.trim();
+  if(!text) return;
+  const td = todos.find(t=>t.id === editingTodoId);
+  if(td){
+    td.text = text;
+    if(td._pendingColor) td.color = td._pendingColor;
+    delete td._pendingColor;
+  }
+  editingTodoId = null;
+  saveData();
+  renderTodos();
+  document.getElementById('todoEditOverlay').classList.remove('open');
+  showToast('Perubahan disimpan');
+});
+
 // ===== Konversi Saldo =====
-document.getElementById('openConvertBtn').addEventListener('click', ()=>{
-  convertDirection = 'd2f';
+let editingConvertId = null;
+function openConvertModal(editTx){
+  editingConvertId = editTx ? editTx.id : null;
+  convertDirection = editTx ? (editTx.fromMethod === 'digital' ? 'd2f' : 'f2d') : 'd2f';
+  document.getElementById('convertModalTitle').textContent = editTx ? 'Edit Konversi Saldo' : 'Konversi Saldo';
+  document.getElementById('saveConvertBtn').textContent = editTx ? 'Simpan Perubahan' : 'Konversi';
   document.querySelectorAll('#convertOverlay .seg-btn').forEach(b=>b.classList.remove('active'));
-  document.querySelector('#convertOverlay .seg-btn[data-dir="d2f"]').classList.add('active');
-  document.getElementById('convertAmountInput').value = '';
-  document.getElementById('convertNoteInput').value = '';
+  document.querySelector('#convertOverlay .seg-btn[data-dir="' + convertDirection + '"]').classList.add('active');
+  document.getElementById('convertAmountInput').value = editTx ? editTx.amount : '';
+  document.getElementById('convertNoteInput').value = editTx ? editTx.note : '';
   document.getElementById('convertErrMsg').style.display = 'none';
   document.getElementById('convertOverlay').classList.add('open');
-});
+}
+document.getElementById('openConvertBtn').addEventListener('click', ()=> openConvertModal());
 document.getElementById('closeConvertBtn').addEventListener('click', ()=>{
   document.getElementById('convertOverlay').classList.remove('open');
 });
@@ -2286,6 +2587,23 @@ document.getElementById('saveConvertBtn').addEventListener('click', ()=>{
   }
   const fromMethod = convertDirection === 'd2f' ? 'digital' : 'fisik';
   const toMethod = convertDirection === 'd2f' ? 'fisik' : 'digital';
+
+  if(editingConvertId){
+    const t = transactions.find(x=>x.id === editingConvertId);
+    if(t){
+      t.fromMethod = fromMethod;
+      t.toMethod = toMethod;
+      t.amount = amount;
+      t.note = note;
+    }
+    editingConvertId = null;
+    saveData();
+    renderAll();
+    document.getElementById('convertOverlay').classList.remove('open');
+    showToast('Perubahan disimpan');
+    return;
+  }
+
   const bal = computeBalances(currentSaveId);
   const availableBal = fromMethod === 'digital' ? bal.digital : bal.fisik;
   if(amount > availableBal){
